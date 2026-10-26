@@ -1,6 +1,5 @@
 ktz-echo "ktz-ssh-config.fish" "loading file"
 
-
 #  $ ll ~/.ssh
 # (...)
 # lrwxrwxrwx 1 felix felix  30 Mai 19 11:00 config -> /home/felix/.ssh/config.normal
@@ -9,7 +8,6 @@ ktz-echo "ktz-ssh-config.fish" "loading file"
 # (...)
 # $ ktz-ssh-config normal
 # activating: /home/felix/.ssh/config.normal
-
 
 function ktz-ssh-config -a name -d "switch ssh config"
     set -l conf_dir "$HOME"/.ssh
@@ -33,12 +31,15 @@ function ktz-ssh-config -a name -d "switch ssh config"
     end
 
     # TODO see https://fishshell.com/docs/current/cmds/argparse.html
-    if [ "$name" = "-q" ]
+    if [ "$name" = -q ]
         return ([ -L "$conf" ])
     end
 
-    if [ "$name" = "-n" ]
-        echo (basename (readlink -f ~/.ssh/config) | cut -d '.' -f 2)
+    if [ "$name" = -n ]
+        set -l ssh_config (readlink -f ~/.ssh/config)
+        if [ -n "$ssh_config" ]
+            echo (basename "$ssh_config") | cut -d '.' -f 2
+        end
         return $status
     end
 

@@ -7,8 +7,9 @@
 dis  :  systemctl disable *
 dr   :  systemctl daemon-reload
 en   :  systemctl enable *
-j    :  journalctl -u * -b
-jf   :  journalctl -u * -b -f
+# Repeat the unit flag for each service, or omit it for the whole journal.
+j    :  journalctl {-u *} -b
+jf   :  journalctl {-u *} -b -f
 m    :  systemctl mask *
 rl   :  systemctl reload *
 rs   :  systemctl restart *

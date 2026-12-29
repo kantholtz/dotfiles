@@ -4,5 +4,6 @@
 
     :  tmux
 ls  :  tmux list-sessions
-a   :  tmux attach-session -t *
+# Include the target flag only when a session name was given.
+a   :  tmux attach-session [-t *]
 n   :  tmux new-session -s *

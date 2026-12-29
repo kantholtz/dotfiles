@@ -9,6 +9,11 @@ from pathlib import Path
 from typing import List
 
 
+# [-t *] adds one optional switch, {-u *} adds a switch per argument.
+# Match the leading space as well so an omitted group leaves no gap.
+PLACEHOLDER = re.compile(r" \[(-[\w-]+) \*\]| \{(-[\w-]+) \*\}|\*")
+
+
 def fail(msg: str):
     print(msg)
     sys.exit(2)
@@ -49,7 +54,15 @@ def translate(
         # (escaping with single quotes - shell variables will not work)
         argv = [f"'{a}'" if re.search(r"\s", a) else f"{a}" for a in argv]
 
-        return sub.replace("*", " ".join(argv))
+        def expand(match):
+            optional, repeated = match.groups()
+            if optional:
+                return f" {optional} {' '.join(argv)}" if argv else ""
+            if repeated:
+                return "".join(f" {repeated} {arg}" for arg in argv)
+            return " ".join(argv)
+
+        return PLACEHOLDER.sub(expand, sub)
 
     fail(f"unknown command {cmd}")
 
